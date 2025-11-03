@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AAY to MP3 Converter</title>
+    <title>Dual-Format Audio Converter</title>
     <style>
         * {
             margin: 0;
@@ -25,21 +25,58 @@
             background: white;
             border-radius: 10px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            max-width: 600px;
+            max-width: 700px;
             width: 100%;
             padding: 40px;
         }
 
         h1 {
             color: #333;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
             font-size: 28px;
         }
 
         .subtitle {
             color: #666;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             font-size: 14px;
+        }
+
+        .format-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #f0f0f0;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            background: #e8e8e8;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #5568d3;
+        }
+
+        .tab-title {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .tab-formats {
+            font-size: 11px;
+            opacity: 0.8;
         }
 
         .upload-area {
@@ -61,6 +98,7 @@
         .upload-area.drag-over {
             background: #e8ebff;
             border-color: #764ba2;
+            transform: scale(1.02);
         }
 
         .upload-icon {
@@ -72,22 +110,93 @@
             display: none;
         }
 
-        .file-name {
+        .file-info {
             margin-top: 15px;
             font-size: 14px;
             color: #555;
+        }
+
+        .file-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+
+        .badge-audible {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .badge-chiptune {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .activation-field {
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .activation-field.show {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .help-text a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .help-text a:hover {
+            text-decoration: underline;
         }
 
         button {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            padding: 12px 30px;
-            border-radius: 5px;
+            padding: 14px 30px;
+            border-radius: 6px;
             font-size: 16px;
             cursor: pointer;
             width: 100%;
             transition: transform 0.2s ease;
+            font-weight: 600;
         }
 
         button:hover:not(:disabled) {
@@ -103,7 +212,7 @@
         .status {
             margin-top: 20px;
             padding: 15px;
-            border-radius: 5px;
+            border-radius: 6px;
             display: none;
         }
 
@@ -129,16 +238,24 @@
             color: #0c5460;
         }
 
+        .conversion-info {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
         .download-link {
             display: inline-block;
             margin-top: 10px;
-            color: #667eea;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
             text-decoration: none;
+            border-radius: 5px;
             font-weight: bold;
         }
 
         .download-link:hover {
-            text-decoration: underline;
+            background: #218838;
         }
 
         .spinner {
@@ -158,55 +275,113 @@
         }
 
         .info-box {
-            background: #e8f4fd;
-            border-left: 4px solid #2196F3;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
             padding: 15px;
             margin-bottom: 20px;
             border-radius: 4px;
         }
 
         .info-box h3 {
-            margin-bottom: 5px;
-            color: #1976D2;
-            font-size: 16px;
+            margin-bottom: 8px;
+            color: #856404;
+            font-size: 14px;
         }
 
         .info-box p {
-            font-size: 14px;
-            color: #555;
+            font-size: 13px;
+            color: #856404;
             line-height: 1.5;
+            margin: 0;
+        }
+
+        .warning-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #721c24;
         }
 
         .cleanup-btn {
             background: #dc3545;
             margin-top: 10px;
+            font-size: 14px;
+            padding: 10px 20px;
         }
 
         .cleanup-btn:hover:not(:disabled) {
             box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
         }
+
+        @media (max-width: 600px) {
+            .format-tabs {
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🎵 AAY to MP3 Converter</h1>
-        <p class="subtitle">Convert ZX Spectrum AY music files to MP3 format</p>
+        <h1>🎵 Dual-Format Audio Converter</h1>
+        <p class="subtitle">Convert Audible Audiobooks & ZX Spectrum Chiptunes to MP3</p>
 
         <div class="info-box">
-            <h3>About</h3>
-            <p>Upload .ay or .aay files from ZX Spectrum / Amstrad CPC games and convert them to MP3 format. Maximum file size: 10MB.</p>
+            <h3>⚖️ Legal Notice - Personal Use Only</h3>
+            <p>This tool is for converting YOUR OWN purchased content for personal archival purposes. You must own all files you convert. Respect content creators' rights.</p>
+        </div>
+
+        <div class="format-tabs">
+            <div class="tab active" data-format="all">
+                <div class="tab-title">All Formats</div>
+                <div class="tab-formats">.aa .aax .ay .aay</div>
+            </div>
+            <div class="tab" data-format="audible">
+                <div class="tab-title">📚 Audible</div>
+                <div class="tab-formats">.aa .aax .aaxc</div>
+            </div>
+            <div class="tab" data-format="chiptune">
+                <div class="tab-title">🎮 Chiptune</div>
+                <div class="tab-formats">.ay .aay</div>
+            </div>
         </div>
 
         <div class="upload-area" id="uploadArea">
             <div class="upload-icon">📁</div>
             <p><strong>Click to select file</strong> or drag and drop</p>
-            <p style="font-size: 12px; color: #999; margin-top: 5px;">Supported formats: .ay, .aay</p>
-            <input type="file" id="fileInput" accept=".ay,.aay">
-            <div class="file-name" id="fileName"></div>
+            <p style="font-size: 12px; color: #999; margin-top: 5px;" id="acceptedFormats">
+                Accepted: .aa, .aax, .aaxc (Audible) | .ay, .aay (Chiptune)
+            </p>
+            <input type="file" id="fileInput" accept=".aa,.aax,.aaxc,.ay,.aay">
+            <div class="file-info" id="fileInfo"></div>
+        </div>
+
+        <div class="activation-field" id="activationField">
+            <div class="warning-box">
+                ⚠️ <strong>Audible file detected:</strong> Activation bytes required for .aax files
+            </div>
+            <div class="input-group">
+                <label for="activationBytes">Audible Activation Bytes (8 hex characters)</label>
+                <input
+                    type="text"
+                    id="activationBytes"
+                    placeholder="e.g., 1A2B3C4D"
+                    maxlength="8"
+                    pattern="[0-9a-fA-F]{8}"
+                >
+                <div class="help-text">
+                    Need activation bytes? Use
+                    <a href="https://github.com/inAudible-NG/audible-activator" target="_blank">audible-activator</a>
+                    or
+                    <a href="https://github.com/mkb79/audible-cli" target="_blank">audible-cli</a>
+                </div>
+            </div>
         </div>
 
         <button id="convertBtn" disabled>Convert to MP3</button>
-        <button class="cleanup-btn" id="cleanupBtn">Clean Up Old Files</button>
+        <button class="cleanup-btn" id="cleanupBtn">🗑️ Clean Up Old Files</button>
 
         <div class="status" id="status"></div>
     </div>
@@ -214,12 +389,54 @@
     <script>
         const uploadArea = document.getElementById('uploadArea');
         const fileInput = document.getElementById('fileInput');
-        const fileName = document.getElementById('fileName');
+        const fileInfo = document.getElementById('fileInfo');
         const convertBtn = document.getElementById('convertBtn');
         const cleanupBtn = document.getElementById('cleanupBtn');
         const status = document.getElementById('status');
+        const activationField = document.getElementById('activationField');
+        const activationBytes = document.getElementById('activationBytes');
+        const acceptedFormats = document.getElementById('acceptedFormats');
+        const tabs = document.querySelectorAll('.tab');
 
         let selectedFile = null;
+        let detectedFileType = null;
+        let currentFilter = 'all';
+
+        // File type detection
+        const AUDIBLE_EXTS = ['aa', 'aax', 'aaxc'];
+        const CHIPTUNE_EXTS = ['ay', 'aay'];
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                currentFilter = tab.dataset.format;
+                updateAcceptedFormats();
+
+                // Reset file selection
+                fileInput.value = '';
+                selectedFile = null;
+                fileInfo.innerHTML = '';
+                convertBtn.disabled = true;
+                activationField.classList.remove('show');
+                hideStatus();
+            });
+        });
+
+        function updateAcceptedFormats() {
+            if (currentFilter === 'all') {
+                fileInput.accept = '.aa,.aax,.aaxc,.ay,.aay';
+                acceptedFormats.textContent = 'Accepted: .aa, .aax, .aaxc (Audible) | .ay, .aay (Chiptune)';
+            } else if (currentFilter === 'audible') {
+                fileInput.accept = '.aa,.aax,.aaxc';
+                acceptedFormats.textContent = 'Accepted: .aa, .aax, .aaxc (Audible Audiobooks)';
+            } else if (currentFilter === 'chiptune') {
+                fileInput.accept = '.ay,.aay';
+                acceptedFormats.textContent = 'Accepted: .ay, .aay (ZX Spectrum Chiptune)';
+            }
+        }
 
         // Click to upload
         uploadArea.addEventListener('click', () => fileInput.click());
@@ -245,24 +462,69 @@
             handleFile(e.dataTransfer.files[0]);
         });
 
+        function detectFileType(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+
+            if (AUDIBLE_EXTS.includes(ext)) return 'audible';
+            if (CHIPTUNE_EXTS.includes(ext)) return 'chiptune';
+            return null;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+        }
+
         function handleFile(file) {
             if (!file) return;
 
-            const validExtensions = ['.ay', '.aay'];
-            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            const allExts = ['.aa', '.aax', '.aaxc', '.ay', '.aay'];
 
-            if (!validExtensions.includes(fileExt)) {
-                showStatus('error', 'Please select a valid .ay or .aay file');
+            if (!allExts.includes(ext)) {
+                showStatus('error', '❌ Invalid file type. Please select a supported audio file.');
                 return;
             }
 
-            if (file.size > 10 * 1024 * 1024) {
-                showStatus('error', 'File size must be less than 10MB');
+            // Check filter
+            if (currentFilter === 'audible' && !AUDIBLE_EXTS.includes(ext.substring(1))) {
+                showStatus('error', '❌ Please select an Audible file (.aa, .aax, .aaxc)');
+                return;
+            }
+
+            if (currentFilter === 'chiptune' && !CHIPTUNE_EXTS.includes(ext.substring(1))) {
+                showStatus('error', '❌ Please select a chiptune file (.ay, .aay)');
+                return;
+            }
+
+            // Check file size (2GB max)
+            if (file.size > 2 * 1024 * 1024 * 1024) {
+                showStatus('error', '❌ File too large. Maximum size is 2GB.');
                 return;
             }
 
             selectedFile = file;
-            fileName.textContent = `Selected: ${file.name}`;
+            detectedFileType = detectFileType(file.name);
+
+            // Display file info
+            const badge = detectedFileType === 'audible'
+                ? '<span class="file-type-badge badge-audible">AUDIBLE</span>'
+                : '<span class="file-type-badge badge-chiptune">CHIPTUNE</span>';
+
+            fileInfo.innerHTML = `
+                Selected: <strong>${file.name}</strong> ${badge}<br>
+                <small>Size: ${formatFileSize(file.size)}</small>
+            `;
+
+            // Show activation field for Audible files
+            if (detectedFileType === 'audible' && ext === '.aax') {
+                activationField.classList.add('show');
+            } else {
+                activationField.classList.remove('show');
+            }
+
             convertBtn.disabled = false;
             hideStatus();
         }
@@ -271,11 +533,25 @@
         convertBtn.addEventListener('click', async () => {
             if (!selectedFile) return;
 
+            // Validate activation bytes for .aax files
+            if (detectedFileType === 'audible' && selectedFile.name.toLowerCase().endsWith('.aax')) {
+                const bytes = activationBytes.value.trim();
+                if (!bytes || !/^[0-9a-fA-F]{8}$/.test(bytes)) {
+                    showStatus('error', '❌ Please enter valid activation bytes (8 hex characters)');
+                    return;
+                }
+            }
+
             const formData = new FormData();
             formData.append('file', selectedFile);
 
+            if (detectedFileType === 'audible') {
+                formData.append('activation_bytes', activationBytes.value.trim());
+            }
+
             convertBtn.disabled = true;
-            showStatus('processing', '<div class="spinner"></div> Converting... Please wait');
+            const fileType = detectedFileType === 'audible' ? 'audiobook' : 'chiptune';
+            showStatus('processing', `<div class="spinner"></div> Converting ${fileType}... This may take a while for large files.`);
 
             try {
                 const response = await fetch('/upload', {
@@ -287,26 +563,34 @@
 
                 if (response.ok) {
                     showStatus('success',
-                        `✓ Conversion successful!<br>` +
-                        `<a href="${result.download_url}" class="download-link">Download ${result.filename}</a>`
+                        `✅ ${result.message}<br>` +
+                        `<div class="conversion-info">` +
+                        `Original: ${result.original_name} (${result.input_size})<br>` +
+                        `Converted: ${result.output_size} MP3<br>` +
+                        `Type: ${result.file_type}` +
+                        `</div>` +
+                        `<a href="${result.download_url}" class="download-link">⬇️ Download MP3</a>`
                     );
+
                     // Reset form
                     fileInput.value = '';
-                    fileName.textContent = '';
+                    fileInfo.innerHTML = '';
                     selectedFile = null;
+                    activationField.classList.remove('show');
+                    activationBytes.value = '';
                 } else {
-                    showStatus('error', `✗ Error: ${result.error}`);
+                    showStatus('error', `❌ ${result.error}`);
                     convertBtn.disabled = false;
                 }
             } catch (error) {
-                showStatus('error', `✗ Network error: ${error.message}`);
+                showStatus('error', `❌ Network error: ${error.message}`);
                 convertBtn.disabled = false;
             }
         });
 
         // Cleanup button
         cleanupBtn.addEventListener('click', async () => {
-            if (!confirm('Are you sure you want to delete all converted files?')) {
+            if (!confirm('Delete all converted files? This cannot be undone.')) {
                 return;
             }
 
@@ -321,12 +605,16 @@
                 const result = await response.json();
 
                 if (response.ok) {
-                    showStatus('success', `✓ Cleanup successful! Deleted ${result.files_deleted} file(s)`);
+                    showStatus('success',
+                        `✅ Cleanup complete!<br>` +
+                        `Deleted: ${result.files_deleted} file(s)<br>` +
+                        `Space freed: ${result.space_freed}`
+                    );
                 } else {
-                    showStatus('error', `✗ Error: ${result.error}`);
+                    showStatus('error', `❌ ${result.error}`);
                 }
             } catch (error) {
-                showStatus('error', `✗ Network error: ${error.message}`);
+                showStatus('error', `❌ Network error: ${error.message}`);
             } finally {
                 cleanupBtn.disabled = false;
             }
