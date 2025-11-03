@@ -1,0 +1,44 @@
+# Fly.io configuration for AAY to MP3 Converter
+app = "aay2mp3-converter"
+primary_region = "iad"
+
+[build]
+
+[http_service]
+  internal_port = 5000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[services]]
+  internal_port = 5000
+  protocol = "tcp"
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+    force_https = true
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 25
+    soft_limit = 20
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "5000"
+
+# Set these secrets with: fly secrets set KEY=VALUE
+# fly secrets set AUTH_USERNAME=your-username
+# fly secrets set AUTH_PASSWORD=your-password
+# fly secrets set FLASK_SECRET_KEY=your-secret-key
