@@ -12,13 +12,13 @@ services:
       - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-dev-secret-key-change-in-production}
       - HOST=0.0.0.0
       - PORT=5000
-      - MAX_CONTENT_LENGTH=10485760
+      - MAX_CONTENT_LENGTH=2147483648
     volumes:
       - ./uploads:/app/uploads
       - ./output:/app/output
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health', timeout=5)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
